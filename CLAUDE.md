@@ -4,7 +4,7 @@
 
 石川県の食のお店を紹介する新しいサイト。金沢版（この下の説明）を土台にした試作で、完成したら main に入れて `https://beyondmingle.github.io/table/` で公開する。金沢版のロゴ、イラスト、店舗写真は使わない。
 
-- 新サイトのファイルは `index.html`、`about.html`、`table.js`（冒頭が設定と条件の一覧）、`table.css`、`img/cross.svg`（ロゴの×。写真のないお店にも使う）、`shops/<nickname>/`（お店の写真）、`shops/list.json`、`写真の入れ方.md`（運営者向け）。それ以外のページ、`site.js`、`site/`、`shops/` の直下の写真、`news/` は金沢版の残りで、新サイトからは使っていない。
+- 新サイトのファイルは `index.html`、`about.html`、`table.js`（冒頭が設定と条件の一覧）、`table.css`、`img/cross.svg`（ロゴの×。写真のないお店にも使う）、`shops/<nickname>/`（お店の写真）、`shops/list.json`、`写真の入れ方.md`（運営者向け）。それ以外のページ、`site.js`、`site/`、`news/` は金沢版の残りで（`shops/` にあった金沢版の写真は削除済み。main には残っている）、新サイトからは使っていない。
 - データは Google スプレッドシート「ishikawa shop」。`シート1` が作業用、`public` が公開用の数式シート（status が 0 で nickname のある行の A〜X 列）。「特徴」列は内部メモなので公開しない。
 - 見出しは「項目名 説明」の形。最初の空白までを項目名として読む。`lat_lng` は「緯度, 経度」の順。`website` は空白区切りで複数書ける。
 - 条件の列は 1 か空欄。空欄は「対応なし」ではなく「未確認」として扱う。該当するお店が 0 件の条件は画面に出ない。
