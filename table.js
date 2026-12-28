@@ -1,5 +1,5 @@
 /* ============================================================
-   beyondmingle table
+   beyond×MINGLE table
 
    設定（ここだけ書き換える）
    SHOPS_CSV_URL: スプレッドシートの public シートを「ウェブに公開」した CSV の URL
@@ -9,23 +9,37 @@ const CONFIG = {
   PHOTO_LIST_URL: "photos/list.json", // 写真の一覧（{"soya": ["1.jpg", "2.jpg"]} の形）
 };
 
-/* 条件。key はシートの見出し、mark はお皿の文字、free は「不使用」の斜線を付けるもの。
+/* アイコンの部品（32×32）。色の円の上に、線の絵を重ねる */
+const GLYPH = {
+  wheat: '<path d="M16 25V8"/><path d="M16 12C12.5 12 10.5 9.5 11.5 6.8C14.2 6.8 16 9.2 16 12Z"/><path d="M16 15.5C19.5 15.5 21.5 13 20.5 10.3C17.8 10.3 16 12.7 16 15.5Z"/><path d="M16 19C12.5 19 10.5 16.5 11.5 13.8C14.2 13.8 16 16.2 16 19Z"/>',
+  milk: '<path d="M13 6.5H19V10.5L21.5 14.5V24A1.5 1.5 0 0 1 20 25.5H12A1.5 1.5 0 0 1 10.5 24V14.5L13 10.5Z"/><path d="M13 9.5H19M10.5 17H21.5"/>',
+  egg: '<path d="M16 7C19.8 7 22.5 13.2 22.5 17.8A6.5 6.7 0 0 1 9.5 17.8C9.5 13.2 12.2 7 16 7Z"/>',
+  leaf: '<path d="M16 26V13"/><path d="M16 15C16 9.2 21.2 6 26 6C26 11.8 22.4 15 16 15Z" fill="#168F55" fill-opacity=".35"/><path d="M16 20C16 15 10.8 12 6 12C6 17.2 9.6 20 16 20Z" fill="#168F55" fill-opacity=".35"/>',
+  jar: '<rect x="11" y="6" width="10" height="3.5" rx="1.5"/><path d="M9.5 13C9.5 11 11.5 9.5 16 9.5C20.5 9.5 22.5 11 22.5 13V23C22.5 25 20.5 26.5 16 26.5C11.5 26.5 9.5 25 9.5 23V13Z"/><g fill="#F26444" stroke="none"><circle cx="14" cy="16" r="1.4"/><circle cx="18.2" cy="19.5" r="1.7"/><circle cx="14.5" cy="22.2" r="1.2"/></g>',
+  field: '<circle cx="21" cy="10.5" r="3" fill="#FFE03D"/><path d="M5.5 23L13 13.5L18.5 20L21.5 16.5L26.5 23H5.5Z" fill="#168F55" fill-opacity=".3"/>',
+  talk: '<path d="M7 14.5C7 10.3 11 7 16 7C21 7 25 10.3 25 14.5C25 18.7 21 22 16 22C14.5 22 13 21.7 11.7 21.1L7.5 24L8.9 19.6C7.7 18.2 7 16.4 7 14.5Z" fill="#fff"/><path d="M12 13.5H20"/><path d="M12 17H17.5" stroke="#F26444"/>',
+  sprout: '<path d="M16 21V12M16 15C16 11 19 9 22.5 9C22.5 13 20 15 16 15ZM16 13C16 9.5 13 7.5 9.5 7.5C9.5 11 12 13 16 13Z"/><path d="M7 21H25C24 24.5 20.5 26 16 26S8 24.5 7 21Z" fill="#C98A14" fill-opacity=".35"/>',
+  kids: '<rect x="7.5" y="16.5" width="8" height="8" rx="1"/><path d="M17.5 24.5L21.5 16.5L25.5 24.5Z"/><circle cx="16" cy="10.5" r="4" fill="#FFE03D"/>',
+  car: '<path d="M6.5 21.5V17L9 15.5L11 10.5H21L23 15.5L25.5 17V21.5Z"/><path d="M9 15.5H23"/><g fill="#fff"><circle cx="11" cy="21.8" r="2.3"/><circle cx="21" cy="21.8" r="2.3"/></g>',
+};
+
+/* 条件。key はシートの見出し、glyph は上の絵（2 つ以上なら並べる）、free は「不使用」の斜線を付けるもの、bg は円の色。
    当てはまるお店が 1 件もない条件は、画面に出ない */
 const CONDITIONS = [
-  { key: "gluten_free",           mark: "麦",   free: true, color: "#8a5c00", label: "小麦不使用の商品あり" },
-  { key: "dairy_free",            mark: "乳",   free: true, color: "#24508f", label: "乳製品不使用の商品あり" },
-  { key: "eggs_free",             mark: "卵",   free: true, color: "#b03a2a", label: "卵不使用の商品あり" },
-  { key: "egg_milk_free",         mark: "卵乳", free: true, color: "#6a3f78", label: "卵と乳製品が不使用の商品あり" },
-  { key: "egg_wheat_free",        mark: "卵麦", free: true, color: "#6a3f78", label: "卵と小麦が不使用の商品あり" },
-  { key: "milk_wheat_free",       mark: "乳麦", free: true, color: "#6a3f78", label: "乳製品と小麦が不使用の商品あり" },
-  { key: "egg_milk_wheat_free",   mark: "三",   free: true, color: "#6a3f78", label: "卵と乳製品と小麦が不使用の商品あり" },
-  { key: "plant_based",           mark: "菜",   color: "#1f6b46", label: "植物由来の商品あり" },
-  { key: "ingredients_conscious", mark: "相",   color: "#6a3f78", label: "原材料の確認や相談ができる" },
-  { key: "organic_conscious",     mark: "有",   color: "#1f6b46", label: "有機や無添加を意識" },
-  { key: "fermented",             mark: "醸",   color: "#b03a2a", label: "発酵食品あり" },
-  { key: "eat_local_conscious",   mark: "地",   color: "#1f6b46", label: "地産地消を意識" },
-  { key: "kids_space",            mark: "子",   color: "#24508f", label: "キッズスペースあり" },
-  { key: "has_parking",           mark: "車",   color: "#24508f", label: "駐車場あり" },
+  { key: "gluten_free",           glyph: ["wheat"], free: true, bg: "#FFEC85", label: "小麦不使用の商品あり" },
+  { key: "dairy_free",            glyph: ["milk"],  free: true, bg: "#CDEBFA", label: "乳製品不使用の商品あり" },
+  { key: "eggs_free",             glyph: ["egg"],   free: true, bg: "#FFDFC2", label: "卵不使用の商品あり" },
+  { key: "egg_milk_free",         glyph: ["egg", "milk"],   free: true, bg: "#FFDFC2", label: "卵と乳製品が不使用の商品あり" },
+  { key: "egg_wheat_free",        glyph: ["egg", "wheat"],  free: true, bg: "#FFEC85", label: "卵と小麦が不使用の商品あり" },
+  { key: "milk_wheat_free",       glyph: ["milk", "wheat"], free: true, bg: "#CDEBFA", label: "乳製品と小麦が不使用の商品あり" },
+  { key: "egg_milk_wheat_free",   glyph: ["egg", "milk", "wheat"], free: true, bg: "#FFEC85", label: "卵と乳製品と小麦が不使用の商品あり" },
+  { key: "plant_based",           glyph: ["leaf"],   bg: "#C1F7DE", label: "植物由来の商品あり" },
+  { key: "ingredients_conscious", glyph: ["talk"],   bg: "#FFDDE0", label: "原材料の確認や相談ができる" },
+  { key: "organic_conscious",     glyph: ["sprout"], bg: "#DDF3C8", label: "有機や無添加を意識" },
+  { key: "fermented",             glyph: ["jar"],    bg: "#FFE0BD", label: "発酵食品あり" },
+  { key: "eat_local_conscious",   glyph: ["field"],  bg: "#CBECFC", label: "地産地消を意識" },
+  { key: "kids_space",            glyph: ["kids"],   bg: "#FFDDE0", label: "キッズスペースあり" },
+  { key: "has_parking",           glyph: ["car"],    bg: "#E9E4D8", label: "駐車場あり" },
 ];
 // 組み合わせの商品があれば、それぞれの不使用の商品もあることになる
 const IMPLIES = {
@@ -80,7 +94,15 @@ const IMPLIES = {
   const photosOf = s => (Object.hasOwn(photos, s.id) ? photos[s.id] : []).map(f => `photos/${s.id}/${encodeURIComponent(f)}`);
 
   // ---------- 部品 ----------
-  const plate = c => `<span class="plate${c.free ? " free" : ""}${c.mark.length > 1 ? " two" : ""}" style="--c:${c.color}" translate="no" aria-hidden="true">${c.mark}</span>`;
+  const icon = c => {
+    const n = c.glyph.length, k = n === 1 ? 1 : n === 2 ? .66 : .5;
+    const art = c.glyph.map((g, i) => {
+      const x = 16 + (i - (n - 1) / 2) * (n === 2 ? 10 : 8.4);
+      return `<g transform="translate(${x} 16) scale(${k}) translate(-16 -16)">${GLYPH[g]}</g>`;
+    }).join("");
+    return `<svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="${c.bg}"/>
+      <g fill="none" stroke="#121212" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${art}${c.free ? '<path d="M6.5 6.5L25.5 25.5" stroke="#F26444" stroke-width="2.6"/>' : ""}</g></svg>`;
+  };
   const conds = s => CONDITIONS.filter(c => s.flags.has(c.key));
   // 店名は自動翻訳で別の言葉に変わらないようにし、ローマ字が店名に含まれないときだけ読みを添える
   function nameHtml(s) {
@@ -88,12 +110,10 @@ const IMPLIES = {
     const has = s.name.toLowerCase().includes(roman.toLowerCase());
     return `<span class="notranslate" translate="no">${esc(s.name)}${has ? "" : ` <small>${esc(roman)}</small>`}</span>`;
   }
-  function photoHtml(s) {
+  const photoHtml = s => {
     const p = photosOf(s)[0];
-    const c = conds(s)[0];
-    return p ? `<img src="${esc(p)}" alt="" loading="lazy">`
-      : `<span class="nophoto" style="--c:${c ? c.color : "#1f6b46"}"></span>`;
-  }
+    return p ? `<img src="${esc(p)}" alt="" loading="lazy">` : '<span class="nophoto"></span>';
+  };
 
   // ---------- 一覧 ----------
   function matches(s) {
@@ -114,12 +134,13 @@ const IMPLIES = {
     if (onMap && missing) $("state").textContent = `${missing}件は地図の位置が未登録のため、一覧だけに表示しています。`;
     if (onMap) return renderMap(list);
     $("shops").innerHTML = list.map(s => `<li><a class="shop" href="?shop=${esc(s.id)}" data-shop="${esc(s.id)}">
-      <span class="photo">${photoHtml(s)}</span>
+      <span class="photo">${photoHtml(s)}${s.city ? `<span class="city">${esc(s.city)}</span>` : ""}</span>
       <span class="shop-body">
-        <span class="city">${esc(s.city)}</span>
         <strong class="shop-name">${nameHtml(s)}</strong>
-        <span class="tags">${conds(s).map(c => `<span style="--c:${c.color}">${esc(c.label)}</span>`).join("")}</span>
-      </span></a></li>`).join("");
+        ${s.text ? `<span class="excerpt">${esc(s.text)}</span>` : ""}
+        <span class="tags">${conds(s).map(c => `<span class="tag">${icon(c)}${esc(c.label)}</span>`).join("")}</span>
+      </span>
+      <span class="shop-foot"><span>${esc(s.address)}</span><span class="more">詳しく見る</span></span></a></li>`).join("");
   }
 
   // ---------- 地図 ----------
@@ -135,9 +156,12 @@ const IMPLIES = {
       map.on("click", () => map.scrollWheelZoom.enable()); // 地図を一度押したら、ホイールで拡大縮小できる
     }
     if (layer) layer.remove();
-    const icon = L.divIcon({ className: "pin", iconSize: [26, 26], popupAnchor: [0, -12] });
+    const pin = L.divIcon({
+      className: "pin", iconSize: [40, 40], popupAnchor: [0, -18], // 四つ葉のクローバー
+      html: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#168F55"><circle cx="8.5" cy="8.5" r="4"/><circle cx="15.5" cy="8.5" r="4"/><circle cx="8.5" cy="15.5" r="4"/><circle cx="15.5" cy="15.5" r="4"/></g><circle cx="12" cy="12" r="2" fill="#FFE03D"/></svg>',
+    });
     const on = list.filter(s => s.latlng);
-    layer = L.layerGroup(on.map(s => L.marker(s.latlng, { icon, title: s.name, alt: s.name })
+    layer = L.layerGroup(on.map(s => L.marker(s.latlng, { icon: pin, title: s.name, alt: s.name })
       .bindPopup(`<a href="?shop=${esc(s.id)}" data-shop="${esc(s.id)}">${nameHtml(s)}</a><br>${esc(s.address)}`))).addTo(map);
     map.invalidateSize();
     if (on.length) map.fitBounds(on.map(s => s.latlng), { padding: [40, 40], maxZoom: 15 });
@@ -161,7 +185,7 @@ const IMPLIES = {
         <p class="city">${esc(s.city)}</p>
         <h2 id="d-name">${nameHtml(s)}</h2>
         ${s.text ? `<p class="d-text">${esc(s.text)}</p>` : ""}
-        <ul class="d-conds">${conds(s).map(c => `<li>${plate(c)}<span>${esc(c.label)}</span></li>`).join("")}</ul>
+        <ul class="d-conds">${conds(s).map(c => `<li class="tag">${icon(c)}${esc(c.label)}</li>`).join("")}</ul>
         <p class="notice">書かれていない項目は「対応なし」ではなく「未確認」です。食物アレルギーのある方は、必ず来店前にお店へ直接お確かめください。</p>
         <dl>
           ${row("営業時間", esc(s.hours))}
@@ -220,8 +244,8 @@ const IMPLIES = {
     // 念のためページ側でも、公開可能（status が 0）で nickname の正しい行だけに絞る
     shops = parseCSV(csv).filter(r => r.status === "0" && r.name_ja && /^[\w-]+$/.test(r.nickname || "")).map(toShop);
     if (!shops.length) throw new Error("empty");
-    $("plates").innerHTML = CONDITIONS.filter(c => shops.some(s => s.flags.has(c.key))).map(c =>
-      `<li><button type="button" data-key="${c.key}" aria-pressed="false">${plate(c)}<span>${esc(c.label)}</span></button></li>`).join("");
+    $("conds").innerHTML = CONDITIONS.filter(c => shops.some(s => s.flags.has(c.key))).map(c =>
+      `<li><button type="button" data-key="${c.key}" aria-pressed="false">${icon(c)}<span>${esc(c.label)}</span></button></li>`).join("");
     $("city").insertAdjacentHTML("beforeend", [...new Set(shops.map(s => s.city).filter(Boolean))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
     $("views").hidden = !shops.some(s => s.latlng); // 位置の入ったお店が 1 件もないうちは、地図の切り替えを出さない
     $("tools").hidden = false;
