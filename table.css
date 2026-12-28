@@ -95,9 +95,12 @@ footer .logo { font-size: 1.1rem; }
 .f-label { word-break: auto-phrase; margin-top: 4px; font-size: .86rem; line-height: 1.5; }
 .f-count { white-space: nowrap; margin-top: 12px; padding: 3px 14px; border-radius: 99px; background: var(--white); font-size: .82rem; font-weight: 700; }
 .f-check { position: absolute; right: 16px; top: 16px; width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
-#featured button:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--edge), 0 18px 24px -8px rgba(18,18,18,.32); }
-#featured button:not(:disabled):hover .f-check { background: var(--green-pale); }
-#featured button:not(:disabled):active, #featured button[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge); }
+/* マウスを載せたときの見た目は、まだ選んでいないものだけに付ける（選んだあとの黒いチェックを消さないため） */
+@media (hover: hover) {
+  #featured button[aria-pressed="false"]:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--edge), 0 18px 24px -8px rgba(18,18,18,.32); }
+  #featured button[aria-pressed="false"]:not(:disabled):hover .f-check { background: var(--green-pale); }
+}
+#featured button[aria-pressed]:not(:disabled):active, #featured button[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge); }
 #featured button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 #featured button[aria-pressed="true"] .f-check { background: var(--ink); }
 #featured button[aria-pressed="true"] .f-check::after { content: ""; position: absolute; left: 10px; top: 5px; width: 8px; height: 14px; border: solid var(--white); border-width: 0 3px 3px 0; transform: rotate(45deg); }
