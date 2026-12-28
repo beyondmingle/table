@@ -6,7 +6,7 @@
    ============================================================ */
 const CONFIG = {
   SHOPS_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzD9IC4M1iWWfDXahh74szT4TV0YpSBDjSFZbYkrqd7fwT9KOTFVeRCKUx8hZSiG0qDgOc7oZop2Bt/pub?gid=772752586&single=true&output=csv",
-  PHOTO_LIST_URL: "photos/list.json", // 写真の一覧（{"soya": ["1.jpg", "2.jpg"]} の形）
+  PHOTO_LIST_URL: "shops/list.json", // 写真の一覧（shops/<nickname>/ に写真を入れると自動で作られる）
 };
 
 /* アイコンの部品（32×32）。色の円の上に、線の絵を重ねる */
@@ -54,7 +54,7 @@ const IMPLIES = {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SITE_TITLE = document.title;
   const state = { on: new Set(), city: "", q: "", view: "list" };
-  let shops = [], photos = {};
+  let shops = [], photos = new Map();
 
   // ---------- 読み込み ----------
   function parseCSV(text) {
@@ -91,7 +91,16 @@ const IMPLIES = {
       links: (r.website || "").split(/\s+/).filter(u => /^https?:\/\//.test(u)),
     };
   }
-  const photosOf = s => (Object.hasOwn(photos, s.id) ? photos[s.id] : []).map(f => `photos/${s.id}/${encodeURIComponent(f)}`);
+  const photosOf = s => photos.get(s.id.toLowerCase()) || [];
+  // ["shops/qui/1.jpg", …] をお店ごとにまとめ、名前の順（1、2、10）に並べる
+  function groupPhotos(paths) {
+    const m = new Map();
+    paths.filter(Boolean).sort((a, b) => a.localeCompare(b, "ja", { numeric: true })).forEach(p => {
+      const id = p.split("/")[1].toLowerCase();
+      m.set(id, [...(m.get(id) || []), p.split("/").map(encodeURIComponent).join("/")]);
+    });
+    return m;
+  }
 
   // ---------- 部品 ----------
   const icon = c => {
@@ -238,7 +247,7 @@ const IMPLIES = {
   const get = async url => { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r; };
   Promise.all([
     get(CONFIG.SHOPS_CSV_URL).then(r => r.text()),
-    get(CONFIG.PHOTO_LIST_URL).then(r => r.json()).catch(() => ({})), // 写真の一覧がなくても、お店は表示する
+    get(CONFIG.PHOTO_LIST_URL).then(r => r.json()).then(groupPhotos).catch(() => new Map()), // 写真の一覧がなくても、お店は表示する
   ]).then(([csv, list]) => {
     photos = list;
     // 念のためページ側でも、公開可能（status が 0）で nickname の正しい行だけに絞る

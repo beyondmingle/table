@@ -1,0 +1,6 @@
+---
+# お店の写真の一覧。GitHub Pages が公開のたびに自動で作るので、書き換えなくてよい。
+# shops/<nickname>/ の中の jpg、jpeg、png、webp を並べる（shops/ の直下にある金沢版の写真は対象外）
+---
+[{% for f in site.static_files %}{% assign p = f.path | split: "/" %}{% assign e = f.extname | downcase %}{% if p[1] == "shops" and p.size == 4 %}{% if e == ".jpg" or e == ".jpeg" or e == ".png" or e == ".webp" %}{{ f.path | remove_first: "/" | jsonify }},
+{% endif %}{% endif %}{% endfor %}null]
