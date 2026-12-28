@@ -1,5 +1,22 @@
 # CLAUDE.md
 
+## beyondmingle table（`beyondmingle-table` ブランチで制作中の新サイト）
+
+石川県の食のお店を紹介する新しいサイト。金沢版（この下の説明）を土台にした試作で、完成したら main に入れて `https://beyondmingle.github.io/table/` で公開する。金沢版のロゴ、イラスト、店舗写真は使わない。
+
+- 新サイトのファイルは `index.html`、`about.html`、`table.js`（冒頭が設定と条件の一覧）、`table.css`、`photos/`。それ以外のページ、`site.js`、`site/`、`shops/`、`news/` は金沢版の残りで、新サイトからは使っていない。
+- データは Google スプレッドシート「ishikawa shop」。`シート1` が作業用、`public` が公開用の数式シート（status が 0 で nickname のある行の A〜X 列）。「特徴」列は内部メモなので公開しない。
+- 見出しは「項目名 説明」の形。最初の空白までを項目名として読む。`lat_lng` は「緯度, 経度」の順。`website` は空白区切りで複数書ける。
+- 条件の列は 1 か空欄。空欄は「対応なし」ではなく「未確認」として扱う。該当するお店が 0 件の条件は画面に出ない。
+- 写真は `photos/<nickname>/` に置き、一覧は `photos/list.json`（`{"soya": ["1.jpg"]}`）から読む。この一覧は GitHub Actions で自動作成する予定（未作成）。
+- `nickname` はお店の URL（`?shop=soya`）と写真フォルダに使うので、決めたら変えない。
+- 日本語のみ。自動翻訳で読まれる前提で、文字を画像にせず、店名など変えてはいけない言葉に `translate="no"` を付ける。お知らせはなし。
+- 動作確認は Playwright で CSV の URL への通信をローカルの CSV に差し替えて行う（公開するページに、読み込み元を変える引数は付けない）。
+
+---
+
+以下は元になった金沢版の説明。
+
 金沢市 食のバリアフリーマップ（旧 kanazawa-food.jp）を GitHub Pages で公開しているリポジトリ。
 運営は市民団体「るみえ～る」。日常の更新はエンジニアでない人が行う。文字の更新（お店、お知らせ）は Google スプレッドシートだけで完結し、写真を追加・差し替えるときだけ GitHub のブラウザ画面（「Add file」→「Upload files」）で `shops/` や `news/` にアップロードする。運営者向けの手順は `運用手順.md`。
 
