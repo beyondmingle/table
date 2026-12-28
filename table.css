@@ -178,6 +178,9 @@ dialog::backdrop { background: rgba(18,18,18,.55); }
 .d-body h2 { font-size: 2rem; margin: 8px 0 12px; }
 .d-text { margin: 0; }
 .d-conds { list-style: none; margin: 22px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.d-ingr { margin: 0 0 20px; padding: 18px 20px; border: 2px solid var(--line); border-radius: 18px; background: var(--ivory); }
+.d-ingr h3 { margin: 0 0 6px; font: 700 1.1rem/1.5 var(--serif); }
+.d-ingr p { margin: 0; white-space: pre-line; } /* シートのセルの中の改行を、そのまま改行にする */
 .notice { background: var(--amber-pale); border: 2px solid rgba(164,74,20,.35); padding: 14px 20px; border-radius: 18px; margin: 0 0 24px; }
 dl { display: grid; grid-template-columns: 6em 1fr; gap: 8px 12px; margin: 0 0 24px; }
 dt { font-weight: 700; } dd { margin: 0; white-space: pre-line; }

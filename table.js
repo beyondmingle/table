@@ -101,7 +101,7 @@ const IMPLIES = {
     const address = (r.postal_address || "").replace(/^〒?\s*\d{3}-?\d{4}\s*/, "");
     const ll = (r.lat_lng || "").split(/[,、\s]+/).map(Number);
     return {
-      id: r.nickname, name: r.name_ja, address, phone: r.phone, hours: r.hours, closed: r.closed, text: r.main_text, flags,
+      id: r.nickname, name: r.name_ja, address, phone: r.phone, hours: r.hours, closed: r.closed, text: r.main_text, ingredients: (r.ingredients_detail || "").trim(), flags,
       city: (/^(?:石川県)?(?:[^市町村]+郡)?(野々市市|.+?[市町村])/.exec(address) || [])[1] || "",
       // 緯度, 経度の順。石川県のあたりから外れた値（逆に貼ったものなど）は使わない
       latlng: ll[0] > 35 && ll[0] < 39 && ll[1] > 135 && ll[1] < 139 ? [ll[0], ll[1]] : null,
@@ -271,6 +271,7 @@ const IMPLIES = {
         <h2 id="d-name">${nameHtml(s)}</h2>
         ${s.text ? `<p class="d-text">${esc(s.text)}</p>` : ""}
         <ul class="d-conds">${conds(s).map(c => `<li class="tag">${icon(c)}${esc(c.label)}</li>`).join("")}</ul>
+        ${s.ingredients ? `<section class="d-ingr"><h3>原材料について</h3><p>${esc(s.ingredients)}</p></section>` : ""}
         <p class="notice">書かれていない項目は「対応なし」ではなく「未確認」です。食物アレルギーのある方は、必ず来店前にお店へ直接お確かめください。</p>
         <dl>
           ${row("営業時間", esc(s.hours))}
