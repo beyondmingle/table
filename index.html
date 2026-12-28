@@ -8,8 +8,8 @@
 <link rel="icon" href="img/cross.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="table.css?v=7e4e3703">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Playfair+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@800&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="table.css?v=1b9cb583">
 </head>
 <body>
 <!-- 自動翻訳で読む人のために: 文字は画像にしない。店名など変えてはいけない言葉には translate="no" を付ける -->
@@ -19,21 +19,43 @@
     <nav><a href="about.html">このサイトについて</a></nav>
   </div>
 </header>
-<main class="wrap">
-  <p class="motto notranslate" translate="no" lang="en">Not what you can’t eat, but what you can joyfully choose</p>
+<main>
   <section class="hero">
-    <!-- トップの写真（仮。Unsplash の素材）。差し替えるときは img/hero.jpg を同じ名前で上書きする -->
-    <img class="hero-photo" src="img/hero.jpg?v=a7587299" alt="">
+    <!-- トップの写真（仮。依頼者が生成した画像から文字を消したもの）。差し替えるときは img/hero.jpg を上書きし、下の v= の値を変える -->
+    <img class="hero-photo" src="img/hero.jpg?v=9ef0ebb1" width="1672" height="588" alt="">
     <div class="hero-text">
-      <span class="logo notranslate" translate="no" aria-hidden="true">beyond<img src="img/cross.svg" alt="" width="34" height="34">MINGLE <b>table</b></span>
-      <h1 class="notranslate" translate="no">FOOD WELLNESS MAP</h1>
-      <p>「ない」ではなく、「ある」を見つける食のウェルネスマップ。</p>
-    </div>
-    <div class="hero-acts">
-      <a class="btn" href="#tools">条件から探す<span aria-hidden="true">　↓</span></a>
-      <a class="btn line" href="about.html#allergy">アレルギーのある方へ</a>
+      <p class="hero-en notranslate" translate="no" lang="en">FOOD × WELLNESS × TRAVEL</p>
+      <h1 class="notranslate" translate="no">beyond <span class="x">×</span> MINGLE <em>table</em></h1>
+      <p class="hero-ja"><span>食からはじまる、</span><span>もっと自由なウェルネスライフ。</span></p>
+      <p class="hero-in notranslate" translate="no" lang="en">in Ishikawa</p>
+      <a class="btn hero-btn" href="#tools">お店を探す<span class="arrow" aria-hidden="true"></span></a>
     </div>
   </section>
+  <div class="wrap">
+    <nav class="hero-cards" aria-label="このサイトでできること">
+      <a class="hc" href="#tools">
+        <img src="img/card-find.jpg?v=02a18f98" alt="">
+        <span class="hc-n notranslate" translate="no" aria-hidden="true">01</span>
+        <span class="hc-en notranslate" translate="no" lang="en" aria-hidden="true">FOOD <br>DISCOVERY</span>
+        <span class="hc-ja">条件から、おいしいに出会う</span>
+        <span class="hc-go" aria-hidden="true"></span>
+      </a>
+      <a class="hc" href="#result" data-go="map">
+        <img src="img/card-map.jpg?v=8891d85a" alt="">
+        <span class="hc-n notranslate" translate="no" aria-hidden="true">02</span>
+        <span class="hc-en notranslate" translate="no" lang="en" aria-hidden="true">WELLNESS <br>MAP</span>
+        <span class="hc-ja">地図で、近くのお店を見つける</span>
+        <span class="hc-go" aria-hidden="true"></span>
+      </a>
+      <a class="hc" href="about.html#allergy">
+        <img src="img/card-allergy.jpg?v=80878198" alt="">
+        <span class="hc-n notranslate" translate="no" aria-hidden="true">03</span>
+        <span class="hc-en notranslate" translate="no" lang="en" aria-hidden="true">FOR <br>ALLERGIES</span>
+        <span class="hc-ja">アレルギーのある方へ</span>
+        <span class="hc-go" aria-hidden="true"></span>
+      </a>
+    </nav>
+    <p class="motto notranslate" translate="no" lang="en">Not what you can’t eat, but what you can joyfully choose</p>
   <section class="panel" id="tools" hidden>
     <div class="panel-head">
       <h2>条件から選ぶ</h2>
@@ -48,7 +70,7 @@
       <button class="btn line" id="clear" type="button" hidden>条件をすべて外す</button>
     </div>
   </section>
-  <div class="result">
+  <div class="result" id="result">
     <h2 id="count" aria-live="polite"></h2>
     <div id="views" hidden>
       <button type="button" data-view="list" aria-pressed="true">一覧</button>
@@ -61,10 +83,11 @@
     <p id="map-state" role="status"></p>
     <div id="map"></div>
   </div>
+  </div>
 </main>
 <dialog id="detail" aria-labelledby="d-name"></dialog>
 <footer><div class="wrap"><a class="logo notranslate" translate="no" href="index.html">beyond<img src="img/cross.svg" alt="×" width="34" height="34">MINGLE <b>table</b></a></div></footer>
 <script defer src="map-style.js?v=4b68d1b1"></script>
-<script defer src="table.js?v=d2fb40f6"></script>
+<script defer src="table.js?v=e4b00bfa"></script>
 </body>
 </html>

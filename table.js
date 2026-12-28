@@ -310,6 +310,8 @@ const IMPLIES = {
     }
     const k = e.target.closest("[data-key]")?.dataset.key;
     if (k) { state.on.has(k) ? state.on.delete(k) : state.on.add(k); render(); }
+    // トップの「地図」のカード。地図に切り替えてから、そこまで移動する（移動はリンクのまま）
+    if (e.target.closest("[data-go]") && shops.length) { state.view = "map"; render(); }
     const v = e.target.closest("[data-view]")?.dataset.view;
     if (v) { state.view = v; render(); }
   });
