@@ -36,17 +36,17 @@ const ART = {
 };
 
 /* 条件。画面にはこの順に出る。key はシートの見出し、glyph は上の絵（2 つ以上なら並べる）、free は「不使用」の斜線を付けるもの、bg は円の色。
-   big を書いた条件は、大きなタイルで前面に出す（big は大きな文字、en は英字、color はタイルの色）。
+   big を書いた条件は、大きなタイルで前面に出す（big は大きな文字、color はタイルの色）。
    当てはまるお店が 1 件もない条件は画面に出ない。ただし大きなタイルは「お店を準備中」として出す */
 const CONDITIONS = [
   { key: "organic_conscious",     glyph: ["sprout"], bg: "#DDF3C8", label: "有機や無添加を意識",
-    big: "オーガニック", en: "Organic", color: "#CFE8A9" },
+    big: "オーガニック", color: "#CFE8A9" },
   { key: "gluten_free",           glyph: ["wheat"], free: true, bg: "#FFEC85", label: "小麦不使用の商品あり",
-    big: "グルテンフリー", en: "Gluten free", color: "#FFE03D" },
+    big: "グルテンフリー", color: "#FFE03D" },
   { key: "plant_based",           glyph: ["leaf"],   bg: "#C1F7DE", label: "植物由来の商品あり",
-    big: "プラントベース", en: "Plant based", color: "#A9E5C5" },
+    big: "プラントベース", color: "#A9E5C5" },
   { key: "dairy_free",            glyph: ["milk"],  free: true, bg: "#CDEBFA", label: "乳製品不使用の商品あり",
-    big: "乳製品フリー", en: "Dairy free", color: "#B7E1F7" },
+    big: "乳製品フリー", color: "#B7E1F7" },
   { key: "eggs_free",             glyph: ["egg"],   free: true, bg: "#FFDFC2", label: "卵不使用の商品あり" },
   { key: "fermented",             glyph: ["jar"],    bg: "#FFE0BD", label: "発酵食品あり" },
   { key: "eat_local_conscious",   glyph: ["field"],  bg: "#CBECFC", label: "地産地消を意識" },
@@ -168,7 +168,8 @@ const IMPLIES = {
     const list = shops.filter(matches).sort((a, b) => both(a) - both(b));
     $("count").textContent = `${list.length}件のお店`;
     $("free-note").textContent = freeNote(combo, list);
-    $("clear").hidden = !(state.on.size || state.city || state.q);
+    $("clear").hidden = $("see").hidden = !(state.on.size || state.city || state.q);
+    $("see-text").textContent = list.length ? `${list.length}件のお店を見る` : "当てはまるお店がありません";
     const onMap = state.view === "map";
     $("shops").hidden = onMap; $("map-area").hidden = !onMap;
     $("state").textContent = list.length ? "" : "条件に合うお店がありません。条件を減らしてみてください。";
@@ -336,7 +337,7 @@ const IMPLIES = {
     $("featured").innerHTML = CONDITIONS.filter(c => c.big).map(c => {
       const n = count(c);
       return `<li><button type="button" data-key="${c.key}" aria-pressed="false" style="--c:${c.color}"${n ? "" : " disabled"}>
-        ${art(c)}<span class="f-en notranslate" translate="no" lang="en" aria-hidden="true">${c.en}</span>
+        ${n ? '<span class="f-check" aria-hidden="true"></span>' : ""}${art(c)}
         <span class="f-name">${esc(c.big)}</span><span class="f-label">${esc(c.label)}</span>
         <span class="f-count">${n ? `${n}件` : "お店を準備中"}</span></button></li>`;
     }).join("");
