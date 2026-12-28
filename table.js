@@ -130,6 +130,16 @@ const IMPLIES = {
       <g fill="none" stroke="#121212" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${art}${c.free ? '<path d="M6.5 6.5L25.5 25.5" stroke="#F26444" stroke-width="2.6"/>' : ""}</g></svg>`;
   };
   const art = c => `<svg class="f-art" viewBox="0 0 100 100" aria-hidden="true">${ART[c.key]}</svg>`;
+  // 「小麦不使用」と「乳製品不使用」を両方選んでも、1 つの商品で両方が不使用とは限らない。その注意書き
+  const freeNote = () => {
+    const on = CONDITIONS.filter(c => c.free && state.on.has(c.key));
+    const all = [...new Set(on.flatMap(c => c.glyph))];
+    if (all.length < 2 || on.some(c => c.glyph.length === all.length)) return "";
+    const both = CONDITIONS.find(c => c.free && c.glyph.length === all.length && all.every(g => c.glyph.includes(g)));
+    const word = all.length === 2 ? "両方" : "すべて";
+    return `選んだ条件の商品が、それぞれあるお店です。1つの商品で${word}が不使用とは限りません。` + (both && shops.some(s => s.flags.has(both.key))
+      ? `1つの商品で探すときは「${both.label}」を選んでください。` : `${word}が不使用の商品があるかは、お店に直接ご確認ください。`);
+  };
   const conds = s => CONDITIONS.filter(c => s.flags.has(c.key));
   // 店名は自動翻訳で別の言葉に変わらないようにし、ローマ字が店名に含まれないときだけ読みを添える
   function nameHtml(s) {
@@ -153,6 +163,7 @@ const IMPLIES = {
     document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
     const list = shops.filter(matches);
     $("count").textContent = `${list.length}件のお店`;
+    $("free-note").textContent = freeNote();
     $("clear").hidden = !(state.on.size || state.city || state.q);
     const onMap = state.view === "map";
     $("shops").hidden = onMap; $("map-area").hidden = !onMap;
@@ -322,8 +333,10 @@ const IMPLIES = {
         <span class="f-name">${esc(c.big)}</span><span class="f-label">${esc(c.label)}</span>
         <span class="f-count">${n ? `${n}件` : "お店を準備中"}</span></button></li>`;
     }).join("");
-    $("conds").innerHTML = CONDITIONS.filter(c => !c.big && count(c)).map(c =>
-      `<li><button type="button" data-key="${c.key}" aria-pressed="false">${icon(c)}<span>${esc(c.label)}</span></button></li>`).join("");
+    // アレルギーの条件は、まだ当てはまるお店がなくても「準備中」として出す。大きなタイルと同じ条件は、押すと両方が選ばれる
+    const chip = (c, n) => `<li><button type="button" data-key="${c.key}" aria-pressed="false"${n ? "" : " disabled"}>${icon(c)}<span>${esc(c.label)}</span><small>${n ? `${n}件` : "準備中"}</small></button></li>`;
+    $("frees").innerHTML = CONDITIONS.filter(c => c.free).sort((a, b) => a.glyph.length - b.glyph.length).map(c => chip(c, count(c))).join("");
+    $("conds").innerHTML = CONDITIONS.filter(c => !c.big && !c.free && count(c)).map(c => chip(c, count(c))).join("");
     $("others").hidden = !$("conds").children.length;
     $("city").insertAdjacentHTML("beforeend", [...new Set(shops.map(s => s.city).filter(Boolean))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
     $("views").hidden = !shops.some(s => s.latlng); // 位置の入ったお店が 1 件もないうちは、地図の切り替えを出さない
