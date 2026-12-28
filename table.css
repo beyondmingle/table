@@ -61,10 +61,10 @@ footer .logo { font-size: 1.1rem; }
 #featured { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 #featured li { display: flex; }
 #featured button {
-  position: relative; overflow: hidden; width: 100%; min-height: 330px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  position: relative; overflow: hidden; width: 100%; min-height: 276px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
   padding: 20px; text-align: left; border: 2px solid transparent; border-radius: 24px; background: var(--c); cursor: pointer; transition: transform .28s, box-shadow .28s;
 }
-#featured .f-art { flex: none; align-self: flex-end; margin: -4px -6px auto 0; width: 168px; height: 168px; fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s; }
+#featured .f-art { flex: none; align-self: flex-end; margin: -4px -6px auto 0; width: 132px; height: 132px; fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s; }
 .f-art .f { fill: rgba(255,255,255,.62); }
 .f-art .no { stroke: #e04e2c; stroke-width: 1.9; }
 #featured button:not(:disabled):hover { transform: translateY(-5px); box-shadow: 0 20px 34px -14px rgba(18,18,18,.35); }
@@ -80,16 +80,14 @@ footer .logo { font-size: 1.1rem; }
 #featured button:disabled .f-art { opacity: .45; }
 
 /* そのほかの条件 */
-#allergy h3, #others h3 { margin: 26px 0 10px; font-size: .95rem; }
-.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 18px 5px 7px; text-align: left; background: var(--white); border: 2px solid var(--line); border-radius: 22px; cursor: pointer; font-size: .92rem; font-weight: 700; line-height: 1.35; transition: border-color .2s, background-color .2s; }
 .chips button:hover { border-color: var(--ink); }
 .chips .icon { width: 30px; height: 30px; flex: none; }
 .chips small { color: #66625a; font-size: .78rem; white-space: nowrap; }
 .chips button:disabled { cursor: default; border-style: dashed; border-color: var(--line); background: none; color: #66625a; }
 .chips button:disabled .icon { opacity: .5; }
-.chips [aria-pressed="true"] small { color: var(--lemon); }
-#free-note { margin: 12px 0 0; padding: 10px 16px; border-left: 4px solid #e04e2c; border-radius: 6px; background: #fff3ee; font-size: .9rem; line-height: 1.7; }
+#free-note { margin: 12px 0 0; padding-left: 12px; border-left: 3px solid #e04e2c; font-size: .88rem; line-height: 1.7; }
 #free-note:empty { display: none; }
 .chips [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .fields { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 2px dashed var(--line); }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="table.css?v=f3b7907b">
+<link rel="stylesheet" href="table.css?v=7e4e3703">
 </head>
 <body>
 <!-- 自動翻訳で読む人のために: 文字は画像にしない。店名など変えてはいけない言葉には translate="no" を付ける -->
@@ -37,18 +37,11 @@
   <section class="panel" id="tools" hidden>
     <div class="panel-head">
       <h2>条件から選ぶ</h2>
-      <p>いくつでも選べます。選んだ条件すべてに当てはまるお店を表示します。</p>
+      <p>重ねて選ぶと、すべてに当てはまるお店に絞り込みます。</p>
     </div>
     <ul id="featured"></ul>
-    <div id="allergy">
-      <h3>アレルギーなどで避けたいものから選ぶ</h3>
-      <ul class="chips" id="frees"></ul>
-      <p id="free-note" role="status"></p>
-    </div>
-    <div id="others">
-      <h3>そのほかの条件</h3>
-      <ul class="chips" id="conds"></ul>
-    </div>
+    <ul class="chips" id="conds"></ul>
+    <p id="free-note" role="status"></p>
     <div class="fields">
       <select id="city" aria-label="市や町で絞り込む"><option value="">すべての市町</option></select>
       <input id="q" type="search" placeholder="店名や言葉で探す" aria-label="店名や言葉で探す">
@@ -72,6 +65,6 @@
 <dialog id="detail" aria-labelledby="d-name"></dialog>
 <footer><div class="wrap"><a class="logo notranslate" translate="no" href="index.html">beyond<img src="img/cross.svg" alt="×" width="34" height="34">MINGLE <b>table</b></a></div></footer>
 <script defer src="map-style.js?v=4b68d1b1"></script>
-<script defer src="table.js?v=466a9ac3"></script>
+<script defer src="table.js?v=d2fb40f6"></script>
 </body>
 </html>

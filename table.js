@@ -47,10 +47,10 @@ const CONDITIONS = [
     big: "プラントベース", en: "Plant based", color: "#A9E5C5" },
   { key: "dairy_free",            glyph: ["milk"],  free: true, bg: "#CDEBFA", label: "乳製品不使用の商品あり",
     big: "乳製品フリー", en: "Dairy free", color: "#B7E1F7" },
+  { key: "eggs_free",             glyph: ["egg"],   free: true, bg: "#FFDFC2", label: "卵不使用の商品あり" },
   { key: "fermented",             glyph: ["jar"],    bg: "#FFE0BD", label: "発酵食品あり" },
   { key: "eat_local_conscious",   glyph: ["field"],  bg: "#CBECFC", label: "地産地消を意識" },
   { key: "ingredients_conscious", glyph: ["talk"],   bg: "#FFDDE0", label: "原材料の確認や相談ができる" },
-  { key: "eggs_free",             glyph: ["egg"],   free: true, bg: "#FFDFC2", label: "卵不使用の商品あり" },
   { key: "egg_milk_free",         glyph: ["egg", "milk"],   free: true, bg: "#FFDFC2", label: "卵と乳製品が不使用の商品あり" },
   { key: "egg_wheat_free",        glyph: ["egg", "wheat"],  free: true, bg: "#FFEC85", label: "卵と小麦が不使用の商品あり" },
   { key: "milk_wheat_free",       glyph: ["milk", "wheat"], free: true, bg: "#CDEBFA", label: "乳製品と小麦が不使用の商品あり" },
@@ -130,17 +130,20 @@ const IMPLIES = {
       <g fill="none" stroke="#121212" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${art}${c.free ? '<path d="M6.5 6.5L25.5 25.5" stroke="#F26444" stroke-width="2.6"/>' : ""}</g></svg>`;
   };
   const art = c => `<svg class="f-art" viewBox="0 0 100 100" aria-hidden="true">${ART[c.key]}</svg>`;
-  // 「小麦不使用」と「乳製品不使用」を両方選んでも、1 つの商品で両方が不使用とは限らない。その注意書き
-  const freeNote = () => {
-    const on = CONDITIONS.filter(c => c.free && state.on.has(c.key));
-    const all = [...new Set(on.flatMap(c => c.glyph))];
-    if (all.length < 2 || on.some(c => c.glyph.length === all.length)) return "";
-    const both = CONDITIONS.find(c => c.free && c.glyph.length === all.length && all.every(g => c.glyph.includes(g)));
-    const word = all.length === 2 ? "両方" : "すべて";
-    return `選んだ条件の商品が、それぞれあるお店です。1つの商品で${word}が不使用とは限りません。` + (both && shops.some(s => s.flags.has(both.key))
-      ? `1つの商品で探すときは「${both.label}」を選んでください。` : `${word}が不使用の商品があるかは、お店に直接ご確認ください。`);
+  // 「小麦不使用」と「乳製品不使用」を重ねて選んだとき、1 つの商品で全部が不使用だと登録のある条件（milk_wheat_free など）を返す
+  const comboOf = () => {
+    const all = [...new Set(CONDITIONS.filter(c => c.free && state.on.has(c.key)).flatMap(c => c.glyph))];
+    return all.length > 1 ? CONDITIONS.find(c => c.free && c.glyph.length === all.length && all.every(g => c.glyph.includes(g))) : null;
   };
-  const conds = s => CONDITIONS.filter(c => s.flags.has(c.key));
+  // 重ねて選んでも、1 つの商品で両方が不使用とは限らない。その注意書き
+  const freeNote = (combo, list) => {
+    if (!combo || !list.length) return "";
+    const word = combo.glyph.length === 2 ? "両方" : "すべて";
+    return `1つの商品で${word}が不使用とは限りません。` + (list.some(s => s.flags.has(combo.key))
+      ? `「${combo.label}」と書かれたお店には、${word}が不使用の商品があります。` : "お店に直接ご確認ください。");
+  };
+  // お店に付ける条件。「乳製品と小麦が不使用」があれば、それに含まれる「小麦不使用」などは省く
+  const conds = s => CONDITIONS.filter(c => s.flags.has(c.key) && ![...s.flags].some(k => (IMPLIES[k] || []).includes(c.key)));
   // 店名は自動翻訳で別の言葉に変わらないようにし、ローマ字が店名に含まれないときだけ読みを添える
   function nameHtml(s) {
     const roman = s.id.replace(/_/g, " ");
@@ -161,9 +164,10 @@ const IMPLIES = {
   function render() {
     document.querySelectorAll("[data-key]").forEach(b => b.setAttribute("aria-pressed", state.on.has(b.dataset.key)));
     document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
-    const list = shops.filter(matches);
+    const combo = comboOf(), both = s => combo && s.flags.has(combo.key) ? 0 : 1;
+    const list = shops.filter(matches).sort((a, b) => both(a) - both(b));
     $("count").textContent = `${list.length}件のお店`;
-    $("free-note").textContent = freeNote();
+    $("free-note").textContent = freeNote(combo, list);
     $("clear").hidden = !(state.on.size || state.city || state.q);
     const onMap = state.view === "map";
     $("shops").hidden = onMap; $("map-area").hidden = !onMap;
@@ -333,11 +337,9 @@ const IMPLIES = {
         <span class="f-name">${esc(c.big)}</span><span class="f-label">${esc(c.label)}</span>
         <span class="f-count">${n ? `${n}件` : "お店を準備中"}</span></button></li>`;
     }).join("");
-    // アレルギーの条件は、まだ当てはまるお店がなくても「準備中」として出す。大きなタイルと同じ条件は、押すと両方が選ばれる
-    const chip = (c, n) => `<li><button type="button" data-key="${c.key}" aria-pressed="false"${n ? "" : " disabled"}>${icon(c)}<span>${esc(c.label)}</span><small>${n ? `${n}件` : "準備中"}</small></button></li>`;
-    $("frees").innerHTML = CONDITIONS.filter(c => c.free).sort((a, b) => a.glyph.length - b.glyph.length).map(c => chip(c, count(c))).join("");
-    $("conds").innerHTML = CONDITIONS.filter(c => !c.big && !c.free && count(c)).map(c => chip(c, count(c))).join("");
-    $("others").hidden = !$("conds").children.length;
+    // 組み合わせの条件（乳製品と小麦など）はボタンにせず、重ねて選んだときに使う（comboOf）
+    $("conds").innerHTML = CONDITIONS.filter(c => !c.big && (c.free ? c.glyph.length === 1 : count(c))).map(c =>
+      `<li><button type="button" data-key="${c.key}" aria-pressed="false"${count(c) ? "" : " disabled"}>${icon(c)}<span>${esc(c.label)}</span>${count(c) ? "" : "<small>準備中</small>"}</button></li>`).join("");
     $("city").insertAdjacentHTML("beforeend", [...new Set(shops.map(s => s.city).filter(Boolean))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
     $("views").hidden = !shops.some(s => s.latlng); // 位置の入ったお店が 1 件もないうちは、地図の切り替えを出さない
     $("tools").hidden = false;
