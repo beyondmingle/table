@@ -7,6 +7,10 @@
 const CONFIG = {
   SHOPS_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzD9IC4M1iWWfDXahh74szT4TV0YpSBDjSFZbYkrqd7fwT9KOTFVeRCKUx8hZSiG0qDgOc7oZop2Bt/pub?gid=772752586&single=true&output=csv",
   PHOTO_LIST_URL: "shops/list.json", // 写真の一覧（shops/<nickname>/ に写真を入れると自動で作られる）
+  // 地図を動かす部品（MapLibre）。地図を開いたときだけ読み込む。版を変えるときは integrity も変える
+  MAPLIBRE: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl",
+  MAPLIBRE_JS_INTEGRITY: "sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF",
+  MAPLIBRE_CSS_INTEGRITY: "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK",
 };
 
 /* アイコンの部品（32×32）。色の円の上に、線の絵を重ねる */
@@ -137,11 +141,11 @@ const IMPLIES = {
     $("count").textContent = `${list.length}件のお店`;
     $("clear").hidden = !(state.on.size || state.city || state.q);
     const onMap = state.view === "map";
-    $("shops").hidden = onMap; $("map").hidden = !onMap;
+    $("shops").hidden = onMap; $("map-area").hidden = !onMap;
     $("state").textContent = list.length ? "" : "条件に合うお店がありません。条件を減らしてみてください。";
     const missing = list.filter(s => !s.latlng).length;
     if (onMap && missing) $("state").textContent = `${missing}件は地図の位置が未登録のため、一覧だけに表示しています。`;
-    if (onMap) return renderMap(list);
+    if (onMap) return renderMap();
     $("shops").innerHTML = list.map(s => `<li><a class="shop" href="?shop=${esc(s.id)}" data-shop="${esc(s.id)}">
       <span class="photo">${photoHtml(s)}${s.city ? `<span class="city">${esc(s.city)}</span>` : ""}</span>
       <span class="shop-body">
@@ -153,28 +157,71 @@ const IMPLIES = {
   }
 
   // ---------- 地図 ----------
-  let map = null, layer = null;
-  function renderMap(list) {
-    if (!window.L) { $("state").textContent = "地図を読み込めませんでした。"; return; }
-    if (!map) {
-      map = L.map("map", { scrollWheelZoom: false });
-      L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>',
-      }).addTo(map);
-      map.on("click", () => map.scrollWheelZoom.enable()); // 地図を一度押したら、ホイールで拡大縮小できる
-    }
-    if (layer) layer.remove();
-    const pin = L.divIcon({
-      className: "pin", iconSize: [40, 40], popupAnchor: [0, -18], // 四つ葉のクローバー
-      html: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#168F55"><circle cx="8.5" cy="8.5" r="4"/><circle cx="15.5" cy="8.5" r="4"/><circle cx="8.5" cy="15.5" r="4"/><circle cx="15.5" cy="15.5" r="4"/></g><circle cx="12" cy="12" r="2" fill="#FFE03D"/></svg>',
+  let map = null, markers = [], loading = null;
+  const CLOVER = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#168F55"><circle cx="8.5" cy="8.5" r="4"/><circle cx="15.5" cy="8.5" r="4"/><circle cx="8.5" cy="15.5" r="4"/><circle cx="15.5" cy="15.5" r="4"/></g><circle cx="12" cy="12" r="2" fill="#FFE03D"/></svg>';
+
+  function loadMapLibre() {
+    const add = (tag, props) => new Promise((ok, ng) => {
+      const el = Object.assign(document.createElement(tag), { crossOrigin: "anonymous", ...props, onload: ok, onerror: ng });
+      document.head.append(el);
     });
-    const on = list.filter(s => s.latlng);
-    layer = L.layerGroup(on.map(s => L.marker(s.latlng, { icon: pin, title: s.name, alt: s.name })
-      .bindPopup(`<a href="?shop=${esc(s.id)}" data-shop="${esc(s.id)}">${nameHtml(s)}</a><br>${esc(s.address)}`))).addTo(map);
-    map.invalidateSize();
-    if (on.length) map.fitBounds(on.map(s => s.latlng), { padding: [40, 40], maxZoom: 15 });
-    else map.setView([36.5, 136.6], 10);
+    return loading ||= Promise.all([
+      add("link", { rel: "stylesheet", href: CONFIG.MAPLIBRE + ".css", integrity: CONFIG.MAPLIBRE_CSS_INTEGRITY }),
+      add("script", { src: CONFIG.MAPLIBRE + ".js", integrity: CONFIG.MAPLIBRE_JS_INTEGRITY }),
+    ]).catch(e => { loading = null; throw e; }); // 失敗したら、次に開いたときにもう一度試す
+  }
+  function createMap() {
+    map = new maplibregl.Map({
+      container: "map", style: MAP_STYLE, center: [136.6, 36.5], zoom: 9, maxZoom: 18,
+      dragRotate: false, pitchWithRotate: false, touchPitch: false,
+      localIdeographFontFamily: '"Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif',
+      cooperativeGestures: true, // ページを上下に動かす途中で、地図が勝手に拡大縮小しないようにする
+      locale: {
+        "CooperativeGesturesHandler.WindowsHelpText": "Ctrl キーを押しながら動かすと、地図を拡大縮小できます",
+        "CooperativeGesturesHandler.MacHelpText": "⌘ キーを押しながら動かすと、地図を拡大縮小できます",
+        "CooperativeGesturesHandler.MobileHelpText": "地図は 2 本の指で動かせます",
+        "NavigationControl.ZoomIn": "拡大", "NavigationControl.ZoomOut": "縮小", "Popup.Close": "閉じる",
+      },
+    });
+    map.touchZoomRotate.disableRotation();
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    map.on("zoom", showNames);
+    map.on("error", e => { if (e.sourceId) $("map-state").textContent = "地図の背景を読み込めませんでした。お店の位置だけを表示しています。"; });
+  }
+  // 店名は、重なりにくいときだけピンの上に出す
+  const showNames = () => $("map").classList.toggle("names", map.getZoom() >= (markers.length <= 10 ? 10.5 : 13));
+
+  function marker(s) {
+    const el = document.createElement("button");
+    el.type = "button"; el.className = "pin"; el.setAttribute("aria-label", s.name);
+    el.innerHTML = `${CLOVER}<span class="pin-name notranslate" translate="no" aria-hidden="true">${esc(s.name)}</span>`;
+    const popup = new maplibregl.Popup({ offset: 24, maxWidth: "270px" }).setHTML(`<a class="pop" href="?shop=${esc(s.id)}" data-shop="${esc(s.id)}">
+      ${photosOf(s)[0] ? `<img src="${esc(photosOf(s)[0])}" alt="">` : ""}
+      <span class="pop-body"><strong>${nameHtml(s)}</strong><span>${esc(s.address)}</span>
+      <span class="pop-icons">${conds(s).map(icon).join("")}</span><span class="more">詳しく見る</span></span></a>`);
+    return new maplibregl.Marker({ element: el }).setLngLat([s.latlng[1], s.latlng[0]]).setPopup(popup).addTo(map);
+  }
+  async function renderMap() {
+    $("map-state").textContent = map ? $("map-state").textContent : "地図を読み込んでいます…";
+    try {
+      await loadMapLibre();
+      if (state.view !== "map") return;
+      if (!map) { $("map-state").textContent = ""; createMap(); }
+    } catch {
+      $("map-state").textContent = "地図を読み込めませんでした。一覧からお店をご覧ください。"; return;
+    }
+    // 読み込みを待つ間に条件が変わることがあるので、ここで改めて絞り込む
+    const on = shops.filter(s => matches(s) && s.latlng);
+    markers.forEach(m => m.remove());
+    markers = on.map(marker);
+    map.resize();
+    if (on.length) {
+      const b = new maplibregl.LngLatBounds();
+      on.forEach(s => b.extend([s.latlng[1], s.latlng[0]]));
+      const side = Math.min(120, $("map").clientWidth * .16); // 端のお店の名前が切れないようにする
+      map.fitBounds(b, { padding: { top: 90, bottom: 60, left: side, right: side }, maxZoom: 14, animate: false });
+    }
+    showNames();
   }
 
   // ---------- お店の詳細（?shop=soya で直接開ける） ----------

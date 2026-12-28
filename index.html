@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="table.css?v=f2f16586">
+<link rel="stylesheet" href="table.css?v=248f42f0">
 </head>
 <body>
 <!-- 自動翻訳で読む人のために: 文字は画像にしない。店名など変えてはいけない言葉には translate="no" を付ける -->
@@ -56,11 +55,14 @@
   </div>
   <p id="state" role="status">お店の情報を読み込んでいます…</p>
   <ul id="shops"></ul>
-  <div id="map" hidden></div>
+  <div id="map-area" hidden>
+    <p id="map-state" role="status"></p>
+    <div id="map"></div>
+  </div>
 </main>
 <dialog id="detail" aria-labelledby="d-name"></dialog>
 <footer><div class="wrap"><a class="logo notranslate" translate="no" href="index.html">beyond<img src="img/cross.svg" alt="×" width="34" height="34">MINGLE <b>table</b></a></div></footer>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script defer src="table.js?v=8a0cc2e2"></script>
+<script defer src="map-style.js?v=4b68d1b1"></script>
+<script defer src="table.js?v=c6ce47f0"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 
 石川県の食のお店を紹介する新しいサイト。金沢版（この下の説明）を土台にした試作で、完成したら main に入れて `https://beyondmingle.github.io/table/` で公開する。金沢版のロゴ、イラスト、店舗写真は使わない。
 
-- 新サイトのファイルは `index.html`、`about.html`、`table.js`（冒頭が設定と条件の一覧）、`table.css`、`img/cross.svg`（ロゴの×。写真のないお店にも使う）、`shops/<nickname>/`（お店の写真）、`shops/list.json`、`写真の入れ方.md`（運営者向け）。それ以外のページ、`site.js`、`site/`、`news/` は金沢版の残りで（`shops/` にあった金沢版の写真は削除済み。main には残っている）、新サイトからは使っていない。
+- 新サイトのファイルは `index.html`、`about.html`、`table.js`（冒頭が設定と条件の一覧）、`table.css`、`map-style.js`（地図の配色）、`img/cross.svg`（ロゴの×。写真のないお店にも使う）、`shops/<nickname>/`（お店の写真）、`shops/list.json`、`写真の入れ方.md`（運営者向け）。それ以外のページ、`site.js`、`site/`、`news/` は金沢版の残りで（`shops/` にあった金沢版の写真は削除済み。main には残っている）、新サイトからは使っていない。
 - データは Google スプレッドシート「ishikawa shop」。`シート1` が作業用、`public` が公開用の数式シート（status が 0 で nickname のある行の A〜X 列）。「特徴」列は内部メモなので公開しない。
 - 見出しは「項目名 説明」の形。最初の空白までを項目名として読む。`lat_lng` は「緯度, 経度」の順。`website` は空白区切りで複数書ける。
 - 条件の列は 1 か空欄。空欄は「対応なし」ではなく「未確認」として扱う。該当するお店が 0 件の条件は画面に出ない。
@@ -12,7 +12,8 @@
 - `nickname` はお店の URL（`?shop=soya`）と写真フォルダに使うので、決めたら変えない。
 - 見た目は依頼者の参考 HTML に合わせている（生成りの方眼の背景、角丸の大きな白い枠、黒・レモン色・緑、見出しは Shippori Mincho、英字は Plus Jakarta Sans）。Tailwind は使わない。参考 HTML の 2 段階の絞り込み、編集スタジオ、架空のお店、「小麦（醤油のみ）」のアイコンは取り入れていない。
 - 条件の表示は「小麦不使用の商品あり」のように「商品あり」まで書く（お店全体が不使用だと誤解されないように）。
-- `table.css` と `table.js` は `table.css?v=…` の形で読み込む。どちらかを直したら、`index.html` と `about.html` の `v=` の値も必ず変える（変えないと、ブラウザに残った古い見た目と新しいページが混ざって崩れる）。
+- `table.css`、`table.js`、`map-style.js` は `table.css?v=…` の形で読み込む。どれかを直したら、`index.html` と `about.html` の `v=` の値も必ず変える（変えないと、ブラウザに残った古い見た目と新しいページが混ざって崩れる）。
+- 一覧の地図は OpenFreeMap（無料、鍵なし）を MapLibre GL 5.24.2 で表示する。配色は `map-style.js`。MapLibre は地図を開いたときだけ jsDelivr から読み込む（6 系は ES モジュールと別ファイルの worker になり、CDN から使いにくいので 5 系にしている）。お店の詳細の地図は Google マップの埋め込み。
 - トップの写真は `img/hero.jpg`（Unsplash の素材で仮のもの）。
 - 日本語のみ。自動翻訳で読まれる前提で、文字を画像にせず、店名など変えてはいけない言葉に `translate="no"` を付ける。お知らせはなし。
 - 動作確認は Playwright で CSV の URL への通信をローカルの CSV に差し替えて行う（公開するページに、読み込み元を変える引数は付けない）。
